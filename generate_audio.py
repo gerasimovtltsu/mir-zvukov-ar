@@ -3,6 +3,8 @@ import asyncio
 import json
 import pathlib
 import re
+import time
+import os
 import hashlib
 import edge_tts
 
@@ -26,7 +28,13 @@ try:
 except (OSError, ValueError):
     previous = {}
 finished = {}
-sem = asyncio.Semaphore(2)
+sem = asyncio.Semaphore(1)
+deadline = time.monotonic() + 720
+
+def checkpoint():
+    tmp = cache.with_suffix('.tmp')
+    tmp.write_text(json.dumps(finished, ensure_ascii=False), encoding='utf-8')
+    tmp.replace(cache)
 
 async def generate(key, words):
     digest = hashlib.sha256((VOICE + RATE + words).encode()).hexdigest()
@@ -36,27 +44,47 @@ async def generate(key, words):
         return
     async with sem:
         for attempt in range(3):
+            if time.monotonic() > deadline:
+                break
             try:
                 tmp = OUT / (key + ".tmp")
-                await asyncio.wait_for(edge_tts.Communicate(words, VOICE, rate=RATE).save(str(tmp)), timeout=120)
+                await asyncio.wait_for(edge_tts.Communicate(words, VOICE, rate=RATE).save(str(tmp)), timeout=45)
                 if tmp.stat().st_size < 1000:
                     raise ValueError("Empty audio")
                 tmp.replace(dest)
                 finished[key] = digest
+                checkpoint()
                 print("OK", key, flush=True)
                 break
             except Exception as exc:
                 print("Audio error", key, str(exc), flush=True)
                 if attempt < 2:
-                    await asyncio.sleep(4 * (attempt + 1))
-        await asyncio.sleep(.6)
+                    await asyncio.sleep(10 * (attempt + 1))
+        await asyncio.sleep(2.5)
 
 async def main():
-    await asyncio.gather(*(generate(key, words) for key, words in jobs))
-    cache.write_text(json.dumps(finished, ensure_ascii=False), encoding="utf-8")
+    # Retain all matching recordings before attempting missing tracks.
+    for key, words in jobs:
+        digest = hashlib.sha256((VOICE + RATE + words).encode()).hexdigest()
+        dest = OUT / (key + ".mp3")
+        if previous.get(key) == digest and dest.exists() and dest.stat().st_size > 1000:
+            finished[key] = digest
+        elif dest.exists():
+            dest.unlink()
+    checkpoint()
+    missing = [(key, words) for key, words in jobs if key not in finished]
+    # Spread the first pass over all chapters, then complete remaining pages.
+    missing.sort(key=lambda item: (-1, 0) if item[0] == "test" else (int(item[0].split("-")[1]), int(item[0].split("-")[0])))
+    for key, words in missing:
+        if time.monotonic() > deadline:
+            break
+        await generate(key, words)
+    checkpoint()
+    for tmp in OUT.glob("*.tmp"):
+        tmp.unlink(missing_ok=True)
     print(f"Generated {len(finished)} / {len(jobs)} tracks")
     if len(finished) != len(jobs):
-        raise SystemExit("Some tracks are missing; previous deployment remains available.")
+        print("::warning::Some narration is not yet available. Publishing existing audio; rerun workflow to resume.")
 
 if __name__ == "__main__":
     asyncio.run(main())
