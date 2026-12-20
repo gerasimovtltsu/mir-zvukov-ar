@@ -40,6 +40,8 @@ jobs:
           curl -fL --retry 3 https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.7/aframe/build/aframe-ar.js -o vendor/aframe-ar.js
           curl -fL --retry 3 https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.7/data/data/camera_para.dat -o vendor/camera_para.dat
           curl -fL --retry 3 https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.7/data/data/patt.hiro -o vendor/patt.hiro
+          # Prefer the original high-resolution marker; keep a generated fallback.
+          if ! curl -fL --retry 2 https://raw.githubusercontent.com/AR-js-org/AR.js/3.4.7/data/images/hiro.png -o vendor/hiro.png; then
           # Render the exact marker from the downloaded ARToolKit pattern.
           python3 - <<'PY'
           import pathlib, struct, zlib
@@ -63,6 +65,7 @@ jobs:
               return struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff)
           pathlib.Path('vendor/hiro.png').write_bytes(b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',n,n,8,2,0,0,0))+chunk(b'IDAT',zlib.compress(rows))+chunk(b'IEND',b''))
           PY
+          fi
           test -s vendor/aframe.min.js
           test -s vendor/aframe-ar.js
       - name: Set up Python
