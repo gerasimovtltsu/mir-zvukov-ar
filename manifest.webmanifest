@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "Мир звуков: AR-путешествие",
+  "short_name": "Мир звуков",
+  "description": "Игровые речевые занятия для детей 6–7 лет",
+  "lang": "ru",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f7fa",
+  "theme_color": "#5947a8",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
