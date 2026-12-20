@@ -33,6 +33,16 @@ jobs:
         uses: actions/checkout@v4
       - name: Setup Pages
         uses: actions/configure-pages@v5
+      - name: Bundle AR libraries locally
+        run: |
+          mkdir -p vendor
+          curl -fL --retry 3 https://cdn.jsdelivr.net/npm/aframe@1.6.0/dist/aframe-master.min.js -o vendor/aframe.min.js
+          curl -fL --retry 3 https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.7/aframe/build/aframe-ar.js -o vendor/aframe-ar.js
+          curl -fL --retry 3 https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.7/data/data/camera_para.dat -o vendor/camera_para.dat
+          curl -fL --retry 3 https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.7/data/data/patt.hiro -o vendor/patt.hiro
+          curl -fL --retry 3 https://ar-js-org.github.io/AR.js-Docs/images/hiro.png -o vendor/hiro.png
+          test -s vendor/aframe.min.js
+          test -s vendor/aframe-ar.js
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
