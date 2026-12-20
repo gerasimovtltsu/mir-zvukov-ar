@@ -40,7 +40,29 @@ jobs:
           curl -fL --retry 3 https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.7/aframe/build/aframe-ar.js -o vendor/aframe-ar.js
           curl -fL --retry 3 https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.7/data/data/camera_para.dat -o vendor/camera_para.dat
           curl -fL --retry 3 https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.7/data/data/patt.hiro -o vendor/patt.hiro
-          curl -fL --retry 3 https://ar-js-org.github.io/AR.js-Docs/images/hiro.png -o vendor/hiro.png
+          # Render the exact marker from the downloaded ARToolKit pattern.
+          python3 - <<'PY'
+          import pathlib, struct, zlib
+          p = pathlib.Path('vendor/patt.hiro')
+          values = list(map(int, p.read_text().split()))
+          assert len(values) == 3072, len(values)
+          n = 384
+          rows = bytearray()
+          for y in range(n):
+              rows.append(0)
+              for x in range(n):
+                  if x < 32 or y < 32 or x >= 352 or y >= 352:
+                      rgb = (255,255,255)
+                  elif x < 112 or y < 112 or x >= 272 or y >= 272:
+                      rgb = (0,0,0)
+                  else:
+                      i = ((y-112)//10)*16 + (x-112)//10
+                      rgb = (values[512+i], values[256+i], values[i])
+                  rows.extend(rgb)
+          def chunk(t, d):
+              return struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff)
+          pathlib.Path('vendor/hiro.png').write_bytes(b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',n,n,8,2,0,0,0))+chunk(b'IDAT',zlib.compress(rows))+chunk(b'IEND',b''))
+          PY
           test -s vendor/aframe.min.js
           test -s vendor/aframe-ar.js
       - name: Set up Python
