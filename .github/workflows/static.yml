@@ -78,6 +78,8 @@ jobs:
           path: audio
           key: narration-v1-${{ hashFiles('index.html', 'generate_audio.py') }}
           restore-keys: narration-v1-
+      - name: Generate individual AR cards
+        run: python generate_cards.py
       - name: Generate Russian narration
         run: |
           python -m pip install edge-tts
