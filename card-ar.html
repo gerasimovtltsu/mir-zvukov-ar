@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Живые карточки · Мир звуков</title><style>body{margin:0;background:#172d39;color:white;font:16px system-ui}#hud{position:fixed;z-index:10000;top:8px;left:8px;right:8px;padding:12px;background:#173f55ed;border-radius:16px}button,a{font:inherit;color:#17364a;background:#fff;border:0;border-radius:10px;padding:12px;display:inline-block;text-decoration:none;margin:4px}#msg{margin:5px 0}#guide{position:fixed;bottom:14px;left:12px;right:12px;text-align:center;z-index:10000;background:#173f55dd;padding:12px;border-radius:12px}</style></head><body><div id="hud"><strong>Живая карточка · без ARCore</strong><p id="msg" role="status">Загружаем AR-библиотеки…</p><a href="./index.html" id="back">← К книге</a><a href="./vendor/hiro.png" target="_blank" rel="noopener">Метка Hiro</a><button id="restart" onclick="location.reload()">Перезапуск</button></div><div id="teacher" style="position:fixed;z-index:10001;bottom:90px;left:12px;right:12px;text-align:center"><button id="choice0" aria-label="Солнце">☀</button><button id="choice1" aria-label="Луна">☾</button><button id="key" aria-label="Подсказка педагогу">⋯</button><p id="keyText" hidden style="background:#173f55;padding:8px"></p></div><div id="guide">Наведи камеру на метку Hiro целиком.</div><script>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Живые карточки · Мир звуков</title><style>body{margin:0;background:#172d39;color:white;font:16px system-ui}#hud{position:fixed;z-index:10000;top:8px;left:8px;right:8px;padding:12px;background:#173f55ed;border-radius:16px}button,a{font:inherit;color:#17364a;background:#fff;border:0;border-radius:10px;padding:12px;display:inline-block;text-decoration:none;margin:4px}#msg{margin:5px 0}#guide{position:fixed;bottom:14px;left:12px;right:12px;text-align:center;z-index:10000;background:#173f55dd;padding:12px;border-radius:12px}</style></head><body><div id="hud"><strong>Живая карточка · без ARCore</strong><p id="msg" role="status">Загружаем AR-библиотеки…</p><a href="./index.html" id="back">← К книге</a><a href="./vendor/hiro.png" target="_blank" rel="noopener">Метка Hiro</a><select id="cameraPicker" aria-label="Объектив камеры" style="max-width:100%;font-size:16px" onchange="const u=new URL(location.href);if(this.value)u.searchParams.set('camera',this.value);else u.searchParams.delete('camera');closeCamera();location.href=u.href"><option value="">Автоматический объектив</option></select><small id="cameraInfo" style="display:block"></small><button id="restart" onclick="location.reload()">Перезапуск</button></div><div id="teacher" style="position:fixed;z-index:10001;bottom:90px;left:12px;right:12px;text-align:center"><button id="choice0" aria-label="Солнце">☀</button><button id="choice1" aria-label="Луна">☾</button><button id="key" aria-label="Подсказка педагогу">⋯</button><p id="keyText" hidden style="background:#173f55;padding:8px"></p></div><div id="guide">Наведи камеру на метку Hiro целиком.</div><script>
 const msg=document.getElementById('msg');const query=new URLSearchParams(location.search);const kind=['Сова','Лиса','Кот','Заяц','Мышь'].includes(query.get('animal'))?query.get('animal'):'Сова';
 document.getElementById('back').href='./index.html?lesson='+encodeURIComponent(query.get('lesson')||'')+'&step='+encodeURIComponent(query.get('step')||'0');
 let approved=false,tracked=false,modelEl=null,correct=0;
@@ -13,7 +13,25 @@ function load(src){return new Promise((ok,no)=>{const s=document.createElement('
 function closeCamera(){document.querySelectorAll('video').forEach(v=>{v.srcObject?.getTracks?.().forEach(t=>t.stop())})}
 window.addEventListener('pagehide',closeCamera);
 window.addEventListener('camera-error',e=>msg.textContent='Ошибка камеры: '+(e.detail?.message||e.detail||'проверь разрешения браузера'));
-async function boot(){try{if(!navigator.mediaDevices?.getUserMedia)throw Error('Камера недоступна: откройте HTTPS-адрес в Chrome.');await load('./vendor/aframe.min.js');await load('./vendor/aframe-ar.js');const T=AFRAME.THREE;
+async function boot(){try{if(!navigator.mediaDevices?.getUserMedia)throw Error('Камера недоступна: откройте HTTPS-адрес в Chrome.');const media=navigator.mediaDevices;
+const nativeGet=media.getUserMedia.bind(media);
+const chosen=query.get('camera');
+media.getUserMedia=async constraints=>{
+ if(!constraints.video)return nativeGet(constraints);
+ const video={width:{ideal:1280},height:{ideal:720},...(chosen?{deviceId:{exact:chosen}}:{facingMode:{ideal:'environment'}})};
+ const stream=await nativeGet({audio:false,video});
+ const track=stream.getVideoTracks()[0];
+ const caps=track.getCapabilities?.();
+ if(caps?.zoom)await track.applyConstraints({advanced:[{zoom:caps.zoom.min}]}).catch(()=>{});
+ const devices=await media.enumerateDevices();
+ const picker=document.getElementById('cameraPicker');
+ picker.replaceChildren(new Option('Автоматический объектив',''));
+ for(const d of devices.filter(d=>d.kind==='videoinput'))picker.add(new Option(d.label||'Камера '+(picker.options.length),d.deviceId));
+ picker.value=track.getSettings().deviceId||chosen||'';
+ document.getElementById('cameraInfo').textContent=track.label+' · '+track.getSettings().width+'×'+track.getSettings().height+' · zoom '+(track.getSettings().zoom??'н/д');
+ return stream;
+};
+await load('./vendor/aframe.min.js');await load('./vendor/aframe-ar.js');const T=AFRAME.THREE;
 function animal(kind){
  const root=new T.Group(), body=new T.Group();root.add(body);
  const owl=kind==='Сова',fox=kind==='Лиса',cat=kind==='Кот',rabbit=kind==='Заяц',mouse=kind==='Мышь';
@@ -47,7 +65,7 @@ function fitCamera(){
   for(const el of [v,c]){el.style.setProperty('position','fixed','important');el.style.setProperty('width',w+'px','important');el.style.setProperty('height',h+'px','important');el.style.setProperty('left',Math.round((innerWidth-w)/2)+'px','important');el.style.setProperty('top',Math.round((innerHeight-h)/2)+'px','important');el.style.setProperty('margin','0','important');}
   v.style.objectFit='contain';
   const track=v.srcObject?.getVideoTracks?.()[0];
-  if(track&&!track._soundZoomChecked){track._soundZoomChecked=true;const cap=track.getCapabilities?.();if(cap?.zoom&&cap.zoom.min<=1&&cap.zoom.max>=1)track.applyConstraints({advanced:[{zoom:1}]}).catch(()=>{});}
+  if(track&&!track._soundZoomChecked){track._soundZoomChecked=true;const cap=track.getCapabilities?.();if(cap?.zoom)track.applyConstraints({advanced:[{zoom:cap.zoom.min}]}).catch(()=>{});}
  }
  fitFrame=requestAnimationFrame(fitCamera);
 }
