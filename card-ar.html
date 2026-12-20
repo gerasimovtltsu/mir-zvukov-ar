@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Живые карточки · Мир звуков</title><style>body{margin:0;background:#172d39;color:white;font:16px system-ui}#hud{position:fixed;z-index:10000;top:8px;left:8px;right:8px;padding:12px;background:#173f55ed;border-radius:16px}button,a{font:inherit;color:#17364a;background:#fff;border:0;border-radius:10px;padding:12px;display:inline-block;text-decoration:none;margin:4px}#msg{margin:5px 0}#guide{position:fixed;bottom:14px;left:12px;right:12px;text-align:center;z-index:10000;background:#173f55dd;padding:12px;border-radius:12px}</style></head><body><div id="hud"><strong>Живая карточка · без ARCore</strong><p id="msg" role="status">Загружаем AR-библиотеки…</p><a href="./index.html" id="back">← К книге</a><a href="./vendor/hiro.png" target="_blank" rel="noopener">Метка Hiro</a><select id="cameraPicker" aria-label="Объектив камеры" style="max-width:100%;font-size:16px" onchange="const u=new URL(location.href);if(this.value)u.searchParams.set('camera',this.value);else u.searchParams.delete('camera');closeCamera();location.href=u.href"><option value="">Автоматический объектив</option></select><label style="display:block">Зум <input id="zoomControl" type="range" disabled style="width:55%"><span id="zoomValue">н/д</span></label><label style="display:block">Размер просмотра <input id="viewScale" type="range" min="40" max="100" value="100" style="width:55%"></label><small id="cameraInfo" style="display:block"></small><button id="restart" onclick="location.reload()">Перезапуск</button></div><div id="teacher" style="position:fixed;z-index:10001;bottom:90px;left:12px;right:12px;text-align:center"><button id="choice0" aria-label="Солнце">☀</button><button id="choice1" aria-label="Луна">☾</button><button id="key" aria-label="Подсказка педагогу">⋯</button><p id="keyText" hidden style="background:#173f55;padding:8px"></p></div><div id="guide">Наведи камеру на карточку целиком.</div><script src="./ar-cards.js"></script><script>
-const msg=document.getElementById('msg');const query=new URLSearchParams(location.search);const kind=['Сова','Лиса','Кот','Заяц','Мышь'].includes(query.get('animal'))?query.get('animal'):'Сова';
+const msg=document.getElementById('msg');const query=new URLSearchParams(location.search);const card=(window.AR_CARDS||[]).find(c=>c.id===query.get('card'));const kind=card?.name||query.get('animal')||'Персонаж';
 document.getElementById('back').href='./index.html?lesson='+encodeURIComponent(query.get('lesson')||'')+'&step='+encodeURIComponent(query.get('step')||'0');
 let approved=false,tracked=false,modelEl=null,correct=0;
 const guide=document.getElementById('guide'),keyText=document.getElementById('keyText');
@@ -9,7 +9,7 @@ let keyTimer;
 document.getElementById('key').onclick=()=>{keyText.hidden=!keyText.hidden;clearTimeout(keyTimer);keyTimer=setTimeout(()=>keyText.hidden=true,2500)};
 function refresh(){if(modelEl)modelEl.setAttribute('visible',approved);if(approved&&tracked){msg.textContent=kind+' ожил!';guide.textContent='Молодец! Рассмотри животное.'}else if(!tracked){msg.textContent='Наведи камеру на карточку.'}else{msg.textContent='Карточка найдена.';guide.textContent='Назови животное и выполни задание педагога.'}}
 for(let i=0;i<2;i++)document.getElementById('choice'+i).onclick=()=>{approved=i===correct;refresh();if(!approved){guide.textContent='Попробуй ещё раз!';shuffle()}};
-const card=(window.AR_CARDS||[]).find(c=>c.id===query.get('card'));const pattern=card?'./cards/'+card.id+'.patt':'./vendor/patt.hiro';if(card){const link=document.querySelector('a[href="./vendor/hiro.png"]');if(link){link.href='./cards/'+card.id+'.svg';link.textContent=card.name+' · карточка';}}
+const pattern=card?'./cards/'+card.id+'.patt':'./vendor/patt.hiro';if(card){const link=document.querySelector('a[href="./vendor/hiro.png"]');if(link){link.href='./cards/'+card.id+'.svg';link.textContent=card.name+' · карточка';}}
 function load(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(Error('Не удалось загрузить '+src));document.head.append(s)})}
 function closeCamera(){document.querySelectorAll('video').forEach(v=>{v.srcObject?.getTracks?.().forEach(t=>t.stop())})}
 window.addEventListener('pagehide',closeCamera);
@@ -39,7 +39,7 @@ await load('./vendor/aframe.min.js');await load('./vendor/aframe-ar.js');const T
 function animal(kind){
  const root=new T.Group(), body=new T.Group();root.add(body);
  const owl=kind==='Сова',fox=kind==='Лиса',cat=kind==='Кот',rabbit=kind==='Заяц',mouse=kind==='Мышь';
- const fur=owl?0xc38a48:fox?0xef8736:cat?0xe6a45c:rabbit?0xd9dce6:mouse?0x9ea5b6:0xd9b080;
+ const palette=[0xc38a48,0xef8736,0xe6a45c,0xd9dce6,0x9ea5b6,0x78a85a,0xd8b44a,0x75a9c9,0xb77ab7,0xd07b72];const fur=owl?0xc38a48:fox?0xef8736:cat?0xe6a45c:rabbit?0xd9dce6:mouse?0x9ea5b6:palette[[...kind].reduce((a,ch)=>a+ch.charCodeAt(0),0)%palette.length];
  function ball(x,y,z,a,b,c,color,parent=body){const m=new T.Mesh(new T.SphereGeometry(1,24,16),new T.MeshStandardMaterial({color,roughness:.7}));m.position.set(x,y,z);m.scale.set(a,b,c);parent.add(m);return m}
  ball(0,.17,0,.115,.15,.095,fur);ball(0,.17,.073,.08,.105,.034,0xffefcf);
  ball(0,.34,0,.13,.115,.11,fur);
@@ -55,6 +55,15 @@ function animal(kind){
  }
  if(owl){const beak=new T.Mesh(new T.ConeGeometry(.025,.055,20),new T.MeshStandardMaterial({color:0xffa52f}));beak.position.set(0,.297,.12);beak.rotation.x=Math.PI/2;body.add(beak)}
  else{ball(0,.301,.098,.052,.035,.038,0xffe6d3);ball(0,.319,.13,.022,.015,.013,0x38313b);if(fox||cat){const tail=ball(.13,.12,-.07,.05,.06,.15,fur);tail.rotation.y=.6}}
+ const wings=/Оса|Пчел|Птиц|Аист|Ор[её]л|Утк|Лебед|Страус|Пингвин|Павлин/.test(kind), antenna=/Оса|Пчел|Жук|Мурав|Паук|Краб/.test(kind), horns=/Коз|Бык|Олень|Лось|Овц/.test(kind), shell=/Черепах/.test(kind), neck=/Жираф|Верблюд|Страус/.test(kind);
+ if(wings)for(const s of [-1,1]){const w=ball(s*.17,.29,-.01,.13,.035,.09,0xd9eef5);w.rotation.z=s*.35;}
+ if(antenna)for(const s of [-1,1]){ball(s*.055,.49,0,.012,.09,.012,fur);ball(s*.08,.57,0,.025,.025,.025,0x292929);}
+ if(horns)for(const s of [-1,1]){const q=new T.Mesh(new T.ConeGeometry(.025,.12,12),new T.MeshStandardMaterial({color:0xf1e5c9}));q.position.set(s*.09,.47,0);body.add(q);}
+ if(shell)ball(0,.25,-.015,.16,.13,.15,0x56834a);
+ if(neck)ball(0,.48,0,.055,.22,.055,fur);
+ if(/Слон/.test(kind))ball(0,.20,.17,.035,.12,.035,fur);
+ if(/Оса|Пчел/.test(kind))for(let i=0;i<3;i++)ball(0,.17-i*.035,.105,.105,.018,.018,i%2?0x242424:0xf2c63e);
+ if(/Лев/.test(kind))ball(0,.34,-.015,.18,.16,.13,0xb86a2e);
  return {root,body,limbs};
 }
 
