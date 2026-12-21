@@ -3,6 +3,8 @@ plugins {
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+import org.gradle.api.tasks.Sync
+
 android {
     namespace = "ru.mirzvukov.app"
     compileSdk = 35
@@ -10,8 +12,8 @@ android {
         applicationId = "ru.mirzvukov.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.1.1"
+        versionCode = 3
+        versionName = "0.2.0"
     }
     buildFeatures { compose = true }
     compileOptions {
@@ -20,13 +22,19 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
 }
+
+val packageWebBook by tasks.registering(Sync::class) {
+    from(rootProject.projectDir) {
+        include("index.html", "*.js", "*.css", "*.json", "*.webmanifest", "*.svg", "*.png", "*.jpg", "*.jpeg", "*.webp", "*.mp3", "*.wav", "*.ogg")
+        include("audio/**", "cards/**", "vendor/**", "images/**", "models/**", "fonts/**")
+        exclude("app/**", ".github/**", "build/**", ".gradle/**")
+    }
+    into(layout.buildDirectory.dir("generated/webAssets"))
+}
+tasks.named("preBuild").configure { dependsOn(packageWebBook) }
+android.sourceSets.getByName("main").assets.srcDir(packageWebBook)
+
 dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
-    implementation("androidx.activity:activity-compose:1.10.0")
-    implementation(platform("androidx.compose:compose-bom:2024.12.01"))
-    implementation("androidx.compose.ui:ui")
-    implementation("androidx.compose.ui:ui-tooling-preview")
-    implementation("androidx.compose.material3:material3")
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
-    debugImplementation("androidx.compose.ui:ui-tooling")
+    implementation("androidx.appcompat:appcompat:1.7.0")
 }
