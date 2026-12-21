@@ -6,6 +6,14 @@ on:
       - 'app/**'
       - '*.gradle.kts'
       - 'gradle.properties'
+      - 'index.html'
+      - '*.js'
+      - '*.css'
+      - '*.json'
+      - 'audio/**'
+      - 'cards/**'
+      - 'vendor/**'
+      - 'generate_*.py'
       - '.github/workflows/android-apk.yml'
   workflow_dispatch:
 permissions:
@@ -21,6 +29,25 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Prepare offline AR runtime assets
+        run: |
+          mkdir -p vendor
+          curl -fL --retry 3 https://cdn.jsdelivr.net/npm/aframe@1.6.0/dist/aframe-master.min.js -o vendor/aframe.min.js
+          curl -fL --retry 3 https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.7/aframe/build/aframe-ar.js -o vendor/aframe-ar.js
+          curl -fL --retry 3 https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.7/data/data/camera_para.dat -o vendor/camera_para.dat
+          curl -fL --retry 3 https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.7/data/data/patt.hiro -o vendor/patt.hiro
+          curl -fL --retry 3 https://raw.githubusercontent.com/AR-js-org/AR.js/3.4.7/data/images/hiro.png -o vendor/hiro.png
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Generate card markers
+        run: python generate_cards.py
+      - name: Generate Russian narration
+        continue-on-error: true
+        run: |
+          python -m pip install edge-tts gTTS
+          python generate_audio.py
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
