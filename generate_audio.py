@@ -86,7 +86,9 @@ async def main():
         tmp.unlink(missing_ok=True)
     print(f"Generated {len(finished)} / {len(jobs)} tracks")
     if len(finished) != len(jobs):
-        missing_keys = [key for key, _ in jobs if key not in finished]\n        print("::warning::Some narration is not yet available. Publishing existing audio; rerun workflow to resume.")\n        print("Missing tracks:", ", ".join(missing_keys), flush=True)
+        missing_keys = [key for key, _ in jobs if key not in finished]
+        print("::warning::Some narration is not yet available. Publishing existing audio; rerun workflow to resume.")
+        print("Missing tracks:", ", ".join(missing_keys), flush=True)
 
 if __name__ == "__main__":
     asyncio.run(main())
