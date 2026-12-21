@@ -26,7 +26,7 @@ android {
 
 val packageWebBook by tasks.registering(Sync::class) {
     from(rootProject.projectDir) {
-        include("index.html", "*.js", "*.css", "*.json", "*.webmanifest", "*.svg", "*.png", "*.jpg", "*.jpeg", "*.webp", "*.mp3", "*.wav", "*.ogg")
+        include("*.html", "*.js", "*.css", "*.json", "*.webmanifest", "*.svg", "*.png", "*.jpg", "*.jpeg", "*.webp", "*.mp3", "*.wav", "*.ogg")
         include("audio/**", "cards/**", "vendor/**", "images/**", "models/**", "fonts/**")
         exclude("app/**", ".github/**", "build/**", ".gradle/**")
     }
