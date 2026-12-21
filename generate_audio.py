@@ -43,12 +43,12 @@ async def generate(key, words):
         finished[key] = digest
         return
     async with sem:
-        for attempt in range(3):
+        for attempt in range(5):
             if time.monotonic() > deadline:
                 break
             try:
                 tmp = OUT / (key + ".tmp")
-                await asyncio.wait_for(edge_tts.Communicate(words, VOICE, rate=RATE).save(str(tmp)), timeout=45)
+                await asyncio.wait_for(edge_tts.Communicate(words, VOICE, rate=RATE).save(str(tmp)), timeout=60)
                 if tmp.stat().st_size < 1000:
                     raise ValueError("Empty audio")
                 tmp.replace(dest)
@@ -58,8 +58,10 @@ async def generate(key, words):
                 break
             except Exception as exc:
                 print("Audio error", key, str(exc), flush=True)
-                if attempt < 2:
-                    await asyncio.sleep(10 * (attempt + 1))
+                if attempt < 4:
+                    delay = min(15 * (2 ** attempt), 120)
+                    print(f"Retrying {key} in {delay}s (attempt {attempt + 2}/5)", flush=True)
+                    await asyncio.sleep(delay)
         await asyncio.sleep(2.5)
 
 async def main():
@@ -84,7 +86,7 @@ async def main():
         tmp.unlink(missing_ok=True)
     print(f"Generated {len(finished)} / {len(jobs)} tracks")
     if len(finished) != len(jobs):
-        print("::warning::Some narration is not yet available. Publishing existing audio; rerun workflow to resume.")
+        missing_keys = [key for key, _ in jobs if key not in finished]\n        print("::warning::Some narration is not yet available. Publishing existing audio; rerun workflow to resume.")\n        print("Missing tracks:", ", ".join(missing_keys), flush=True)
 
 if __name__ == "__main__":
     asyncio.run(main())
