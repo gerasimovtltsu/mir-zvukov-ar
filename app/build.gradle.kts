@@ -1,9 +1,10 @@
+import org.gradle.api.tasks.Sync
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
-import org.gradle.api.tasks.Sync
 
 android {
     namespace = "ru.mirzvukov.app"
