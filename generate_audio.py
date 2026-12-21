@@ -7,6 +7,7 @@ import time
 import os
 import hashlib
 import edge_tts
+from gtts import gTTS
 
 ROOT = pathlib.Path(__file__).resolve().parent
 OUT = ROOT / "audio"
@@ -43,26 +44,46 @@ async def generate(key, words):
         finished[key] = digest
         return
     async with sem:
-        for attempt in range(5):
+        tmp = OUT / (key + ".tmp")
+        # Edge TTS can close WebSocket connections from hosted CI IP ranges.
+        # Try it twice, then fall back to Google Translate TTS so a blocked
+        # Edge endpoint does not leave the lesson without narration.
+        for attempt in range(2):
             if time.monotonic() > deadline:
                 break
             try:
-                tmp = OUT / (key + ".tmp")
-                await asyncio.wait_for(edge_tts.Communicate(words, VOICE, rate=RATE).save(str(tmp)), timeout=60)
+                await asyncio.wait_for(
+                    edge_tts.Communicate(words, VOICE, rate=RATE).save(str(tmp)),
+                    timeout=60,
+                )
                 if tmp.stat().st_size < 1000:
                     raise ValueError("Empty audio")
                 tmp.replace(dest)
                 finished[key] = digest
                 checkpoint()
-                print("OK", key, flush=True)
+                print("OK (Edge TTS)", key, flush=True)
                 break
             except Exception as exc:
-                print("Audio error", key, str(exc), flush=True)
-                if attempt < 4:
-                    delay = min(15 * (2 ** attempt), 120)
-                    print(f"Retrying {key} in {delay}s (attempt {attempt + 2}/5)", flush=True)
-                    await asyncio.sleep(delay)
-        await asyncio.sleep(2.5)
+                tmp.unlink(missing_ok=True)
+                print("Edge TTS error", key, str(exc), flush=True)
+                if attempt == 0:
+                    await asyncio.sleep(5)
+        else:
+            pass
+
+        if key not in finished and time.monotonic() <= deadline:
+            try:
+                gTTS(text=words, lang="ru", slow=False).save(str(tmp))
+                if not tmp.exists() or tmp.stat().st_size < 1000:
+                    raise ValueError("Fallback returned empty audio")
+                tmp.replace(dest)
+                finished[key] = digest
+                checkpoint()
+                print("OK (Google TTS fallback)", key, flush=True)
+            except Exception as exc:
+                tmp.unlink(missing_ok=True)
+                print("Google TTS fallback error", key, str(exc), flush=True)
+        await asyncio.sleep(1)
 
 async def main():
     # Retain all matching recordings before attempting missing tracks.
