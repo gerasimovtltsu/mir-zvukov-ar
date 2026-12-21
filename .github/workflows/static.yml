@@ -83,7 +83,7 @@ jobs:
       - name: Generate Russian narration
         continue-on-error: true
         run: |
-          python -m pip install edge-tts
+          python -m pip install edge-tts gTTS
           python generate_audio.py
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
