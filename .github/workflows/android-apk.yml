@@ -8,6 +8,8 @@ on:
       - 'gradle.properties'
       - 'index.html'
       - '*.js'
+      - '*.html'
+      - '*.py'
       - '*.css'
       - '*.json'
       - 'audio/**'
