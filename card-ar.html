@@ -64,6 +64,60 @@ function animal(kind){
  if(/Слон/.test(kind))ball(0,.20,.17,.035,.12,.035,fur);
  if(/Оса|Пчел/.test(kind))for(let i=0;i<3;i++)ball(0,.17-i*.035,.105,.105,.018,.018,i%2?0x242424:0xf2c63e);
  if(/Лев/.test(kind))ball(0,.34,-.015,.18,.16,.13,0xb86a2e);
+
+ // Видовые признаки: силуэт и окраска должны однозначно соответствовать названию карточки.
+ const mat=(color)=>new T.MeshStandardMaterial({color,roughness:.78});
+ function link(a,b,r,color){const va=new T.Vector3(...a),vb=new T.Vector3(...b),d=new T.Vector3().subVectors(vb,va);const mesh=new T.Mesh(new T.CylinderGeometry(r*.82,r,d.length(),12),mat(color));mesh.position.copy(va).add(vb).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());body.add(mesh);return mesh}
+ if(kind==='Слон'){
+   ball(-.14,.31,0,.075,.16,.045,0x9ca9ad);ball(.14,.31,0,.075,.16,.045,0x9ca9ad);
+   link([0,.31,.11],[0,.18,.22],.035,0x9ca9ad);link([0,.18,.22],[0,.06,.22],.027,0x9ca9ad);ball(0,.045,.22,.03,.025,.03,0x9ca9ad);
+   for(const s of [-1,1])link([s*.07,.26,.1],[s*.09,.19,.15],.012,0xf4eee0);
+ } else if(kind==='Лев'){
+   ball(0,.34,-.015,.205,.19,.16,0x9b5528);ball(0,.34,.105,.105,.095,.045,0xe9b66f);
+   ball(0,.30,.15,.025,.018,.012,0x35231b);
+ } else if(kind==='Жираф'){
+   ball(0,.49,-.01,.07,.27,.07,0xd7a64b);ball(0,.70,.02,.095,.09,.09,0xd7a64b);
+   for(const s of [-1,1]){link([s*.05,.75,0],[s*.06,.84,0],.012,0x8b6331);ball(s*.06,.85,0,.018,.02,.018,0x8b6331)}
+   for(let n=0;n<7;n++)ball((n%2?1:-1)*.05,.34+n*.055,.064,.022,.026,.009,0x8a5b2b);
+ } else if(kind==='Зебра'||kind==='Тигр'){
+   const stripe=kind==='Зебра'?0x252525:0x382016;
+   for(let n=0;n<7;n++){const y=.10+n*.035;const q=ball((n%2?1:-1)*.035,y,.092,.012,.014,.012,stripe);q.rotation.z=(n%2?-.4:.4)}
+   if(kind==='Зебра'){ball(0,.34,.095,.11,.08,.04,0xf4f0e5);for(let n=0;n<4;n++)ball(-.07+n*.045,.34,.13,.009,.075,.008,0x242424)}
+   else{for(let n=0;n<4;n++)link([-.10+n*.055,.44,.03],[-.04+n*.055,.25,.08],.012,stripe)}
+ } else if(kind==='Корова'||kind==='Бык'){
+   ball(-.055,.23,.09,.055,.07,.018,0x292321);ball(.065,.14,.09,.05,.06,.018,0x292321);
+   if(kind==='Корова'){ball(0,.055,-.01,.07,.045,.06,0xe9a2a4);for(let s of [-1,1])ball(s*.035,.015,.025,.012,.025,.012,0xd47e83)}
+   for(const s of [-1,1])link([s*.06,.44,0],[s*.10,.51,-.015],.014,0xe9dfc8);
+ } else if(kind==='Пчела'||kind==='Оса'){
+   ball(0,.17,.13,.10,.10,.16,0xf2c52e);for(let n=0;n<3;n++)link([-.09,.12+n*.045,.16],[-.09,.22+n*.045,.16],.012,0x26211b);
+   for(const s of [-1,1]){const wing=ball(s*.13,.34,-.015,.13,.025,.075,0xdcecf2);wing.rotation.z=s*.28}
+ } else if(kind==='Черепаха'){
+   ball(0,.25,-.015,.18,.14,.17,0x567b3e);ball(0,.28,-.015,.145,.12,.14,0x8caa54);
+   for(let n=0;n<5;n++)ball((n-2)*.045,.30,.09,.025,.045,.012,0x536d35);
+   ball(0,.20,.18,.045,.045,.06,0x7d9d4f);
+ } else if(kind==='Верблюд'){
+   ball(-.05,.42,-.01,.075,.13,.07,0xb9854d);ball(.06,.43,-.01,.075,.13,.07,0xb9854d);
+   link([0,.30,0],[0,.55,-.02],.045,0xc69a63);
+ } else if(kind==='Пингвин'){
+   ball(0,.19,.095,.075,.13,.025,0xf6f3e8);ball(0,.30,.13,.06,.045,.025,0xffa52f);
+   for(const s of [-1,1]){const wing=ball(s*.13,.23,0,.035,.12,.035,0x252b35);wing.rotation.z=-s*.35}
+ } else if(kind==='Утка'||kind==='Аист'||kind==='Лебедь'||kind==='Орёл'||kind==='Павлин'||kind==='Страус'||kind==='Сова'){
+   const beakColor=kind==='Орёл'?0xffb52e:0xe9a23b;
+   link([0,.31,.12],[0,.28,.22],.025,beakColor);
+   if(kind==='Лебедь'||kind==='Аист'||kind==='Страус')link([0,.32,0],[0,.59,.02],.035,fur);
+   if(kind==='Павлин'){const fan=ball(0,.26,-.14,.22,.24,.035,0x168b78);fan.rotation.z=.1;for(let n=0;n<5;n++)ball((n-2)*.07,.38,-.11,.025,.035,.018,0x2774a1)}
+ } else if(kind==='Лошадь'||kind==='Пони'||kind==='Конь'){
+   link([0,.28,-.015],[0,.48,.015],.055,fur);ball(0,.51,.04,.075,.07,.075,fur);
+   ball(0,.55,-.025,.045,.07,.018,0x493326);
+ } else if(kind==='Олень'||kind==='Лось'){
+   for(const s of [-1,1]){link([s*.045,.43,0],[s*.11,.55,0],.012,0x76502d);link([s*.11,.55,0],[s*.15,.62,0],.009,0x76502d);link([s*.11,.55,0],[s*.06,.61,0],.009,0x76502d)}
+ } else if(kind==='Кенгуру'){
+   ball(0,.12,-.14,.07,.06,.20,fur);ball(0,.27,.02,.11,.15,.08,fur);
+   for(const s of [-1,1])link([s*.05,.42,0],[s*.07,.52,0],.018,fur);
+ } else if(kind==='Коза'||kind==='Овца'){
+   ball(0,.24,0,.16,.13,.13,kind==='Овца'?0xe9e3d8:fur);
+   if(kind==='Овца')for(let n=0;n<7;n++)ball((n%3-1)*.07,.30+Math.floor(n/3)*.045,.07,.05,.045,.04,0xf7f1e8);
+ }
  return {root,body,limbs};
 }
 
