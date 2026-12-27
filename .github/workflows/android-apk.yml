@@ -1,22 +1,5 @@
 name: Build Android APK
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'app/**'
-      - '*.gradle.kts'
-      - 'gradle.properties'
-      - 'index.html'
-      - '*.js'
-      - '*.html'
-      - '*.py'
-      - '*.css'
-      - '*.json'
-      - 'audio/**'
-      - 'cards/**'
-      - 'vendor/**'
-      - 'generate_*.py'
-      - '.github/workflows/android-apk.yml'
   workflow_dispatch:
 permissions:
   contents: read
