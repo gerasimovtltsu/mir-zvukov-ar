@@ -1,0 +1,20 @@
+const assert=require('node:assert/strict');
+const T=require(process.argv[2]);
+require('../model-gestures.js');
+const events={},captures=new Set();
+const el={addEventListener:(n,f)=>events[n]=f,removeEventListener:n=>delete events[n],getBoundingClientRect:()=>({width:400,height:400}),setPointerCapture:id=>captures.add(id),hasPointerCapture:id=>captures.has(id),releasePointerCapture:id=>captures.delete(id)};
+const scene=new T.Scene(),anchor=new T.Group(),model=new T.Group(),camera=new T.PerspectiveCamera(45,1,.1,100);
+scene.add(anchor);anchor.add(model);scene.add(camera);camera.position.z=5;camera.lookAt(0,0,0);anchor.rotation.y=.35;model.scale.setScalar(1.15);scene.updateMatrixWorld(true);
+let active=true;
+const controller=ModelGestures.attach({T,element:el,getTarget:()=>model,getCamera:()=>camera,enabled:()=>active});
+const send=(name,id,x,y)=>events[name]({pointerId:id,clientX:x,clientY:y,pointerType:'touch',preventDefault(){},stopPropagation(){}});
+const near=(a,b)=>Math.abs(a-b)<1e-6;
+function screen(){scene.updateMatrixWorld(true);return model.getWorldPosition(new T.Vector3()).project(camera)}
+send('pointerdown',1,100,100);send('pointermove',1,150,120);assert(model.rotation.y>.5);assert(model.rotation.x>.1);assert(model.userData.manual);send('pointerup',1,150,120);
+controller.reset();assert(near(model.rotation.y,0));assert(near(model.scale.x,1.15));assert(!model.userData.manual);
+controller.setMode('move');const before=screen();send('pointerdown',1,100,100);send('pointermove',1,140,130);const after=screen();assert(near(after.x-before.x,.2));assert(near(after.y-before.y,-.15));send('pointerup',1,140,130);
+controller.reset();send('pointerdown',1,100,100);send('pointerdown',2,200,100);send('pointermove',2,300,100);assert(near(model.scale.x,2.3));assert(model.position.length()>0);send('pointerup',2,300,100);const scale=model.scale.x;send('pointermove',1,105,100);assert(near(model.scale.x,scale));send('pointercancel',1,105,100);
+controller.reset();active=false;send('pointerdown',1,10,10);send('pointermove',1,200,200);assert(near(model.position.length(),0));assert(!model.userData.manual);
+active=true;send('pointerdown',1,10,10);active=false;send('pointermove',1,100,100);assert.equal(captures.size,0);assert(near(model.position.length(),0));
+active=true;events.wheel({deltaY:-10000,preventDefault(){},stopPropagation(){}});assert(model.scale.x>1.15);for(let i=0;i<20;i++)events.wheel({deltaY:-10000,preventDefault(){},stopPropagation(){}});assert(near(model.scale.x,1.15*2.2));controller.reset();assert(near(model.scale.x,1.15));controller.dispose();assert.equal(Object.keys(events).length,0);
+console.log('Model gesture tests passed: rotation, screen-space drag, pinch, reset, disabled tracking, bounds, disposal.');
