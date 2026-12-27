@@ -1,10 +1,15 @@
 """Illustrated A4 companion book. Markers are copied from the original SVGs,
 never regenerated or decorated. The original lesson text remains in index.html."""
-import io, json, math, os
+import io, json, math, os, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import xml.etree.ElementTree as ET
 from functools import lru_cache
 from PIL import Image, ImageDraw, ImageFont
+try:
+    import cairosvg
+except ImportError:
+    cairosvg=None
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
@@ -33,6 +38,7 @@ EMOJI=ImageFont.truetype('/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf',109
 INK='#24324D'; PAPER='#FFFDF8'; WHITE='#FFFFFF'
 PALETTES=[('#276C9B','#E5F4FF','#F8BC55'),('#476F50','#E8F4E6','#F4A65F'),('#6555A6','#F0EAFF','#F5BD53'),('#A44F65','#FCECF0','#F5BA71'),('#137F7F','#E4F6F2','#F3B44E')]
 FOCUS=['Слушаем слоги','Слоги в словах','Слушаем звуки речи','Гласные и согласные','Собираем звуки в слово','Слышим ударение','Твёрдые и мягкие звуки','Слушаем звуки в словах','Знакомимся со звуком [й’]','Пары согласных','Звуки, буквы и слоги','Звуковой анализ слов','Первый и последний звук','Звуки и слоги','Сравниваем звуки','Звуковые пары','Звуковые схемы','Звуки в словах','Проверяем звуковые схемы','Путешествие по миру звуков']
+STORIES=["На стадионе собрались друзья. Совёнок приглашает их на звуковую разминку!","Поезд готов отправиться. Пассажиры ждут, когда мы услышим слоги.","Вместе с Незнайкой отправимся на поиски звуков, которые прячутся в словах.","Занавес открывается! Сегодня в нашем кинотеатре — живые герои.","Совёнок приготовил загадки. Послушаем звуки и узнаем, кто спрятался.","У каждого слова есть особенный голос. Прислушайся к ударению!","Два кота, Тим и Том, приглашают послушать твёрдые и мягкие звуки.","В деревне нас ждёт знакомство с животными и их названиями.","Под ёлкой ждут подарки. Откроем их вместе с воспитателем!","Воздушный шар отправляется в путь. Прислушайся к звукам.","Лиса и мышка ждут разгадки. Какие звуки и слоги мы услышим?","Добро пожаловать в зоопарк! Здесь каждый зверь хранит звуковой секрет.","Кубокот принёс волшебный мешочек. Узнаем, что в нём спряталось!","Звенит звонок в лесной школе. Зверята готовы слушать звуки.","Звуки поспорили между собой. Поможем им разобраться!","Волшебный цветок зовёт в страну звуков. Откроем его секреты!","Живая стрелочка укажет дорогу. Вместе проверим звуковые схемы.","Звуки заблудились. Поможем им найти своё место в словах.","Сегодня мы — команда знатоков. Совёнок ждёт внимательных ответов.","Впереди новые страны, горы и море. Отправляемся в путешествие!"]
 THEMES=['⚽','🚂','🗺️','🎬','🔍','🔔','🐈','🏡','🎄','🎈','🧩','🦒','🎒','🌳','💬','🌼','🧭','🔎','💡','⛵']
 ICONS={'Медведь':'🐻','Слон':'🐘','Тигр':'🐅','Машина':'🚗','Лев':'🦁','Зебра':'🦓','Кенгуру':'🦘','Лебедь':'🦢','Олень':'🦌','Верблюд':'🐫','Лиса':'🦊','Черепаха':'🐢','Обезьяна':'🐒','Белка':'🐿️','Лошадь':'🐎','Жираф':'🦒','Муравей':'🐜','Бык':'🐂','Лось':'🫎','Жук':'🪲','Корова':'🐄','Рыба':'🐟','Лягушка':'🐸','Пингвин':'🐧','Енот':'🦝','Коза':'🐐','Подарок':'🎁','Яблоко':'🍎','Морковь':'🥕','Воздушный шар':'🎈','Мышь':'🐁','Овца':'🐑','Сова':'🦉','Утка':'🦆','Паук':'🕷️','Краб':'🦀','Волк':'🐺','Орёл':'🦅','Пони':'🐎','Кот':'🐈','Цветок':'🌼','Конь':'🐎','Пёс':'🐕','Павлин':'🦚','Сердце':'❤️','Дворец':'🏰','Горы':'🏔️','Пустыня':'🏜️','Лодка':'⛵'}
 CUSTOM={'Тим','Том','Кубокот','Оса','Страус','Аист','Ягуар','Мешок'}
@@ -70,10 +76,34 @@ def lines(c,x,y,text,width=100,size=13,leading=6.5,fill=INK,bold=False):
 def star(c,x,y,r,fill):
     pts=[(x+math.sin(i*math.pi/5)*r*(1 if i%2==0 else .44),y-math.cos(i*math.pi/5)*r*(1 if i%2==0 else .44)) for i in range(10)]
     poly(c,pts,fill)
+# Pinned Noto SVG artwork yields sharper printed figures than the bitmap font.
+# Network is only used during authoring/build; rendered PDF embeds all artwork.
+SVG_REV='8998f5dd683424a73e2314a8c1f1e359c19e8742'
+SVG_DIR=ROOT/'book-art'
+def svg_name(s):return 'emoji_u'+'_'.join(format(ord(ch),'x') for ch in s if ord(ch)!=0xfe0f)+'.svg'
+def prepare_art():
+    if not cairosvg:return
+    SVG_DIR.mkdir(exist_ok=True)
+    symbols=set(ICONS.values())|set(THEMES)|{'🦉','🐘','🦊','📖','📷','💬','✨'}
+    def get(s):
+        name=svg_name(s);dest=SVG_DIR/name
+        if dest.exists():return
+        url='https://raw.githubusercontent.com/googlefonts/noto-emoji/'+SVG_REV+'/svg/'+name
+        try:
+            with urllib.request.urlopen(url,timeout=12) as res:data=res.read(1000000)
+            if b'<svg' in data:dest.write_bytes(data)
+        except Exception as e:print('Bitmap illustration fallback:',name,str(e))
+    with ThreadPoolExecutor(max_workers=8) as pool:list(pool.map(get,sorted(symbols)))
 @lru_cache(maxsize=100)
 def emoji_image(s):
-    img=Image.new('RGBA',(170,155),(0,0,0,0))
-    ImageDraw.Draw(img).text((7,4),s,font=EMOJI,embedded_color=True)
+    svg=SVG_DIR/svg_name(s)
+    img=None
+    if cairosvg and svg.exists():
+        try:img=Image.open(io.BytesIO(cairosvg.svg2png(url=str(svg),output_width=480,output_height=480))).convert('RGBA')
+        except Exception as e:print('SVG rendering fallback:',s,str(e))
+    if img is None:
+        img=Image.new('RGBA',(170,155),(0,0,0,0))
+        ImageDraw.Draw(img).text((7,4),s,font=EMOJI,embedded_color=True)
     box=img.getbbox()
     if not box:raise ValueError('Missing picture '+s)
     img=img.crop(box)
@@ -197,7 +227,8 @@ def contents(c,starts):
         lines(c,x+18,y+7,title,62,11,4.7,INK,True)
         txt(c,x+84,y+16,str(starts[l['id']]),10,accent,True,'right')
         c.linkRect('', 'lesson-'+str(l['id']),(x*mm,H-(y+19)*mm,(x+89)*mm,H-y*mm),relative=0,thickness=0)
-    txt(c,13,274,'Иллюстрации: Noto Emoji (Google) и авторские векторные рисунки.',9,'#66738A')
+    txt(c,13,272,'Иллюстрации: Noto Emoji, Google (Apache 2.0); оригинальные рисунки.',8.8,'#66738A')
+    txt(c,13,277,'github.com/googlefonts/noto-emoji',8,'#66738A')
     footer(c,3);c.showPage()
 def card_panel(c,item,x,y,w,h,accent,pale,warm):
     rect(c,x,y,w,h,pale,7)
@@ -218,7 +249,9 @@ def chapter(c,l,items,page,bind=False):
         txt(c,17,20,'ЗАНЯТИЕ '+str(n).zfill(2)+'  •  '+str(i//2+1)+'/'+str(total),11,accent,True)
         title=l['title'].strip('«»')
         txt(c,17,33,title,23,INK,True,maxw=145)
-        txt(c,17,43,FOCUS[n-1],13,accent,True,maxw=145)
+        txt(c,17,42,FOCUS[n-1],12,accent,True,maxw=140)
+        if i==0:lines(c,17,48,STORIES[n-1],146,9.3,4.2,INK)
+        else:txt(c,17,50,'Продолжаем путешествие. Кто встретится дальше?',10,INK,maxw=145)
         qr(c,BASE+'?lesson='+str(n),171,14,24)
         txt(c,183,43,'QR для взрослого',6.5,accent,False,'center')
         if i==0 and bind:c.bookmarkPage('lesson-'+str(n));c.addOutlineEntry('Занятие '+str(n)+' '+title,'lesson-'+str(n),0)
@@ -237,6 +270,7 @@ def new_pdf(path,title):
     c=canvas.Canvas(str(path),pagesize=A4,pageCompression=1)
     c.setTitle(title);c.setAuthor('Мир звуков');return c
 def build():
+    prepare_art()
     starts={};page=4
     for l in lessons:
         starts[l['id']]=page
