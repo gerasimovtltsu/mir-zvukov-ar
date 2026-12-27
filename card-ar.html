@@ -1,5 +1,5 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Живые карточки · Мир звуков</title><style>body{margin:0;background:#172d39;color:white;font:16px system-ui}#hud{position:fixed;z-index:10000;top:8px;left:8px;right:8px;padding:12px;background:#173f55ed;border-radius:16px}button,a{font:inherit;color:#17364a;background:#fff;border:0;border-radius:10px;padding:12px;display:inline-block;text-decoration:none;margin:4px}#msg{margin:5px 0}#guide{position:fixed;bottom:14px;left:12px;right:12px;text-align:center;z-index:10000;background:#173f55dd;padding:12px;border-radius:12px}html,body{width:100%!important;height:100%!important;max-width:100vw!important;max-height:100dvh!important;overflow:hidden!important;margin:0!important;position:fixed!important;inset:0!important}#hud{box-sizing:border-box;font-size:14px;max-height:35dvh;overflow:auto}#hud button,#hud a,#hud select{font-size:14px;padding:8px}#teacher{bottom:65px!important}#guide{font-size:14px}a-scene{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;overflow:hidden!important}video,.a-canvas{max-width:none!important;max-height:none!important;transform:none!important;right:auto!important;bottom:auto!important;box-sizing:border-box!important}</style></head><body><div id="hud"><strong>Живая карточка · без ARCore</strong><p id="msg" role="status">Загружаем AR-библиотеки…</p><a href="./index.html" id="back">← К книге</a><a href="./vendor/hiro.png" target="_blank" rel="noopener">Метка Hiro</a><select id="cameraPicker" aria-label="Объектив камеры" style="max-width:100%;font-size:16px" onchange="const u=new URL(location.href);if(this.value)u.searchParams.set('camera',this.value);else u.searchParams.delete('camera');closeCamera();location.href=u.href"><option value="">Автоматический объектив</option></select><label style="display:block">Зум <input id="zoomControl" type="range" disabled style="width:55%"><span id="zoomValue">н/д</span></label><label style="display:block">Размер просмотра <input id="viewScale" type="range" min="40" max="100" value="100" style="width:55%"></label><small id="cameraInfo" style="display:block"></small><button id="restart" onclick="location.reload()">Перезапуск</button></div><div id="teacher" style="position:fixed;z-index:10001;bottom:90px;left:12px;right:12px;text-align:center"><button id="choice0" aria-label="Солнце">☀</button><button id="choice1" aria-label="Луна">☾</button><button id="key" aria-label="Подсказка педагогу">⋯</button><p id="keyText" hidden style="background:#173f55;padding:8px"></p></div><div id="guide">Наведи камеру на карточку целиком.</div><script src="./ar-cards.js"></script><script>
-const msg=document.getElementById('msg');const query=new URLSearchParams(location.search);const card=(window.AR_CARDS||[]).find(c=>c.id===query.get('card'));const kind=card?.name||query.get('animal')||'Персонаж';
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Живые карточки · Мир звуков</title><style>body{margin:0;background:#172d39;color:white;font:16px system-ui}#hud{position:fixed;z-index:10000;top:8px;left:8px;right:8px;padding:12px;background:#173f55ed;border-radius:16px}button,a{font:inherit;color:#17364a;background:#fff;border:0;border-radius:10px;padding:12px;display:inline-block;text-decoration:none;margin:4px}#msg{margin:5px 0}#guide{position:fixed;bottom:14px;left:12px;right:12px;text-align:center;z-index:10000;background:#173f55dd;padding:12px;border-radius:12px}html,body{width:100%!important;height:100%!important;max-width:100vw!important;max-height:100dvh!important;overflow:hidden!important;margin:0!important;position:fixed!important;inset:0!important}#hud{box-sizing:border-box;font-size:14px;max-height:35dvh;overflow:auto}#hud button,#hud a,#hud select{font-size:14px;padding:8px}#teacher{bottom:65px!important}#guide{font-size:14px}a-scene{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;overflow:hidden!important}video,.a-canvas{max-width:none!important;max-height:none!important;transform:none!important;right:auto!important;bottom:auto!important;box-sizing:border-box!important}</style></head><body><div id="hud"><strong>Живая карточка · без ARCore</strong><p id="msg" role="status">Загружаем AR-библиотеки…</p><a href="./index.html" id="back">← К книге</a><a href="./vendor/hiro.png" target="_blank" rel="noopener">Метка Hiro</a><select id="cameraPicker" aria-label="Объектив камеры" style="max-width:100%;font-size:16px" onchange="const u=new URL(location.href);if(this.value)u.searchParams.set('camera',this.value);else u.searchParams.delete('camera');closeCamera();location.href=u.href"><option value="">Автоматический объектив</option></select><label style="display:block">Зум <input id="zoomControl" type="range" disabled style="width:55%"><span id="zoomValue">н/д</span></label><label style="display:block">Размер просмотра <input id="viewScale" type="range" min="40" max="100" value="100" style="width:55%"></label><small id="cameraInfo" style="display:block"></small><button id="restart" onclick="location.reload()">Перезапуск</button><a id="previewLink" href="./models-preview.html">3D без камеры</a></div><div id="teacher" style="position:fixed;z-index:10001;bottom:90px;left:12px;right:12px;text-align:center"><button id="choice0" aria-label="Солнце">☀</button><button id="choice1" aria-label="Луна">☾</button><button id="key" aria-label="Подсказка педагогу">⋯</button><p id="keyText" hidden style="background:#173f55;padding:8px"></p></div><div id="guide">Наведи камеру на карточку целиком.</div><script src="./ar-cards.js"></script><script src="./sound-models.js"></script><script>
+const msg=document.getElementById('msg');const query=new URLSearchParams(location.search);const card=(window.AR_CARDS||[]).find(c=>c.id===query.get('card'));const kind=card?.name||'Неизвестная карточка';
 document.getElementById('back').href='./index.html?lesson='+encodeURIComponent(query.get('lesson')||'')+'&step='+encodeURIComponent(query.get('step')||'0');
 let approved=false,tracked=false,modelEl=null,correct=0;
 const guide=document.getElementById('guide'),keyText=document.getElementById('keyText');
@@ -7,14 +7,14 @@ function shuffle(){correct=Math.random()<.5?0:1;keyText.hidden=true;keyText.text
 shuffle();
 let keyTimer;
 document.getElementById('key').onclick=()=>{keyText.hidden=!keyText.hidden;clearTimeout(keyTimer);keyTimer=setTimeout(()=>keyText.hidden=true,2500)};
-function refresh(){if(modelEl)modelEl.setAttribute('visible',approved);if(approved&&tracked){msg.textContent=kind+' ожил!';guide.textContent='Молодец! Рассмотри животное.'}else if(!tracked){msg.textContent='Наведи камеру на карточку.'}else{msg.textContent='Карточка найдена.';guide.textContent='Назови животное и выполни задание педагога.'}}
+function refresh(){if(modelEl)modelEl.setAttribute('visible',approved&&tracked);if(approved&&tracked){msg.textContent=kind+' ожил!';guide.textContent='Молодец! Рассмотри объект.'}else if(!tracked){msg.textContent='Наведи камеру на карточку.'}else{msg.textContent='Карточка найдена.';guide.textContent='Назови объект и выполни задание педагога.'}}
 for(let i=0;i<2;i++)document.getElementById('choice'+i).onclick=()=>{approved=i===correct;refresh();if(!approved){guide.textContent='Попробуй ещё раз!';shuffle()}};
-const pattern=card?'./cards/'+card.id+'.patt':'./vendor/patt.hiro';if(card){const link=document.querySelector('a[href="./vendor/hiro.png"]');if(link){link.href='./cards/'+card.id+'.svg';link.textContent=card.name+' · карточка';}}
+const pattern=card?'./cards/'+card.id+'.patt':'./vendor/patt.hiro';if(card){document.getElementById('previewLink').href='./models-preview.html?card='+encodeURIComponent(card.id);const link=document.querySelector('a[href="./vendor/hiro.png"]');if(link){link.href='./cards/'+card.id+'.svg';link.textContent=card.name+' · карточка';}}
 function load(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(Error('Не удалось загрузить '+src));document.head.append(s)})}
 function closeCamera(){document.querySelectorAll('video').forEach(v=>{v.srcObject?.getTracks?.().forEach(t=>t.stop())})}
 window.addEventListener('pagehide',closeCamera);
 window.addEventListener('camera-error',e=>msg.textContent='Ошибка камеры: '+(e.detail?.message||e.detail||'проверь разрешения браузера'));
-async function boot(){try{if(!navigator.mediaDevices?.getUserMedia)throw Error('Камера недоступна: откройте HTTPS-адрес в Chrome.');const media=navigator.mediaDevices;
+async function boot(){try{if(!card||!window.SoundModels?.names.includes(card.model))throw Error('Выберите существующую карточку с моделью в книге.');if(!navigator.mediaDevices?.getUserMedia)throw Error('Камера недоступна: откройте HTTPS-адрес в Chrome.');const media=navigator.mediaDevices;
 const nativeGet=media.getUserMedia.bind(media);
 const chosen=query.get('camera');
 media.getUserMedia=async constraints=>{
@@ -36,92 +36,11 @@ media.getUserMedia=async constraints=>{
  return stream;
 };
 await load('./vendor/aframe.min.js');await load('./vendor/aframe-ar.js');const T=AFRAME.THREE;
-function animal(kind){
- const root=new T.Group(), body=new T.Group();root.add(body);
- const owl=kind==='Сова',fox=kind==='Лиса',cat=kind==='Кот',rabbit=kind==='Заяц',mouse=kind==='Мышь';
- const palette=[0xc38a48,0xef8736,0xe6a45c,0xd9dce6,0x9ea5b6,0x78a85a,0xd8b44a,0x75a9c9,0xb77ab7,0xd07b72];const fur=owl?0xc38a48:fox?0xef8736:cat?0xe6a45c:rabbit?0xd9dce6:mouse?0x9ea5b6:palette[[...kind].reduce((a,ch)=>a+ch.charCodeAt(0),0)%palette.length];
- function ball(x,y,z,a,b,c,color,parent=body){const m=new T.Mesh(new T.SphereGeometry(1,24,16),new T.MeshStandardMaterial({color,roughness:.7}));m.position.set(x,y,z);m.scale.set(a,b,c);parent.add(m);return m}
- ball(0,.17,0,.115,.15,.095,fur);ball(0,.17,.073,.08,.105,.034,0xffefcf);
- ball(0,.34,0,.13,.115,.11,fur);
- const ears=[], limbs=[];
- for(const s of [-1,1]){
- if(rabbit||mouse){const ear=ball(s*.085,.455,0,mouse?.065:.037,mouse?.066:.115,.025,fur);ball(0,0,.65,.62,.7,.25,0xf5a7b2,ear);ears.push(ear)}
- else{const ear=new T.Mesh(new T.ConeGeometry(.05,.1,24),new T.MeshStandardMaterial({color:fur}));ear.position.set(s*.085,.44,0);ear.rotation.z=-s*.22;body.add(ear)}
- ball(s*.052,.355,.088,owl?.055:.039,owl?.059:.043,.026,0xffffff);
- ball(s*.052,.355,.111,.019,.024,.009,0x263344);
- ball(s*.047,.363,.119,.006,.007,.004,0xffffff);
- const limb=new T.Group();limb.position.set(s*.102,.235,0);body.add(limb);ball(s*.032,-.05,0,.046,.09,.055,fur,limb);limbs.push(limb);
- ball(s*.055,.045,.045,.056,.042,.075,owl?0xffb23a:fur);
- }
- if(owl){const beak=new T.Mesh(new T.ConeGeometry(.025,.055,20),new T.MeshStandardMaterial({color:0xffa52f}));beak.position.set(0,.297,.12);beak.rotation.x=Math.PI/2;body.add(beak)}
- else{ball(0,.301,.098,.052,.035,.038,0xffe6d3);ball(0,.319,.13,.022,.015,.013,0x38313b);if(fox||cat){const tail=ball(.13,.12,-.07,.05,.06,.15,fur);tail.rotation.y=.6}}
- const wings=/Оса|Пчел|Птиц|Аист|Ор[её]л|Утк|Лебед|Страус|Пингвин|Павлин/.test(kind), antenna=/Оса|Пчел|Жук|Мурав|Паук|Краб/.test(kind), horns=/Коз|Бык|Олень|Лось|Овц/.test(kind), shell=/Черепах/.test(kind), neck=/Жираф|Верблюд|Страус/.test(kind);
- if(wings)for(const s of [-1,1]){const w=ball(s*.17,.29,-.01,.13,.035,.09,0xd9eef5);w.rotation.z=s*.35;}
- if(antenna)for(const s of [-1,1]){ball(s*.055,.49,0,.012,.09,.012,fur);ball(s*.08,.57,0,.025,.025,.025,0x292929);}
- if(horns)for(const s of [-1,1]){const q=new T.Mesh(new T.ConeGeometry(.025,.12,12),new T.MeshStandardMaterial({color:0xf1e5c9}));q.position.set(s*.09,.47,0);body.add(q);}
- if(shell)ball(0,.25,-.015,.16,.13,.15,0x56834a);
- if(neck)ball(0,.48,0,.055,.22,.055,fur);
- if(/Слон/.test(kind))ball(0,.20,.17,.035,.12,.035,fur);
- if(/Оса|Пчел/.test(kind))for(let i=0;i<3;i++)ball(0,.17-i*.035,.105,.105,.018,.018,i%2?0x242424:0xf2c63e);
- if(/Лев/.test(kind))ball(0,.34,-.015,.18,.16,.13,0xb86a2e);
-
- // Видовые признаки: силуэт и окраска должны однозначно соответствовать названию карточки.
- const mat=(color)=>new T.MeshStandardMaterial({color,roughness:.78});
- function link(a,b,r,color){const va=new T.Vector3(...a),vb=new T.Vector3(...b),d=new T.Vector3().subVectors(vb,va);const mesh=new T.Mesh(new T.CylinderGeometry(r*.82,r,d.length(),12),mat(color));mesh.position.copy(va).add(vb).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());body.add(mesh);return mesh}
- if(kind==='Слон'){
-   ball(-.14,.31,0,.075,.16,.045,0x9ca9ad);ball(.14,.31,0,.075,.16,.045,0x9ca9ad);
-   link([0,.31,.11],[0,.18,.22],.035,0x9ca9ad);link([0,.18,.22],[0,.06,.22],.027,0x9ca9ad);ball(0,.045,.22,.03,.025,.03,0x9ca9ad);
-   for(const s of [-1,1])link([s*.07,.26,.1],[s*.09,.19,.15],.012,0xf4eee0);
- } else if(kind==='Лев'){
-   ball(0,.34,-.015,.205,.19,.16,0x9b5528);ball(0,.34,.105,.105,.095,.045,0xe9b66f);
-   ball(0,.30,.15,.025,.018,.012,0x35231b);
- } else if(kind==='Жираф'){
-   ball(0,.49,-.01,.07,.27,.07,0xd7a64b);ball(0,.70,.02,.095,.09,.09,0xd7a64b);
-   for(const s of [-1,1]){link([s*.05,.75,0],[s*.06,.84,0],.012,0x8b6331);ball(s*.06,.85,0,.018,.02,.018,0x8b6331)}
-   for(let n=0;n<7;n++)ball((n%2?1:-1)*.05,.34+n*.055,.064,.022,.026,.009,0x8a5b2b);
- } else if(kind==='Зебра'||kind==='Тигр'){
-   const stripe=kind==='Зебра'?0x252525:0x382016;
-   for(let n=0;n<7;n++){const y=.10+n*.035;const q=ball((n%2?1:-1)*.035,y,.092,.012,.014,.012,stripe);q.rotation.z=(n%2?-.4:.4)}
-   if(kind==='Зебра'){ball(0,.34,.095,.11,.08,.04,0xf4f0e5);for(let n=0;n<4;n++)ball(-.07+n*.045,.34,.13,.009,.075,.008,0x242424)}
-   else{for(let n=0;n<4;n++)link([-.10+n*.055,.44,.03],[-.04+n*.055,.25,.08],.012,stripe)}
- } else if(kind==='Корова'||kind==='Бык'){
-   ball(-.055,.23,.09,.055,.07,.018,0x292321);ball(.065,.14,.09,.05,.06,.018,0x292321);
-   if(kind==='Корова'){ball(0,.055,-.01,.07,.045,.06,0xe9a2a4);for(let s of [-1,1])ball(s*.035,.015,.025,.012,.025,.012,0xd47e83)}
-   for(const s of [-1,1])link([s*.06,.44,0],[s*.10,.51,-.015],.014,0xe9dfc8);
- } else if(kind==='Пчела'||kind==='Оса'){
-   ball(0,.17,.13,.10,.10,.16,0xf2c52e);for(let n=0;n<3;n++)link([-.09,.12+n*.045,.16],[-.09,.22+n*.045,.16],.012,0x26211b);
-   for(const s of [-1,1]){const wing=ball(s*.13,.34,-.015,.13,.025,.075,0xdcecf2);wing.rotation.z=s*.28}
- } else if(kind==='Черепаха'){
-   ball(0,.25,-.015,.18,.14,.17,0x567b3e);ball(0,.28,-.015,.145,.12,.14,0x8caa54);
-   for(let n=0;n<5;n++)ball((n-2)*.045,.30,.09,.025,.045,.012,0x536d35);
-   ball(0,.20,.18,.045,.045,.06,0x7d9d4f);
- } else if(kind==='Верблюд'){
-   ball(-.05,.42,-.01,.075,.13,.07,0xb9854d);ball(.06,.43,-.01,.075,.13,.07,0xb9854d);
-   link([0,.30,0],[0,.55,-.02],.045,0xc69a63);
- } else if(kind==='Пингвин'){
-   ball(0,.19,.095,.075,.13,.025,0xf6f3e8);ball(0,.30,.13,.06,.045,.025,0xffa52f);
-   for(const s of [-1,1]){const wing=ball(s*.13,.23,0,.035,.12,.035,0x252b35);wing.rotation.z=-s*.35}
- } else if(kind==='Утка'||kind==='Аист'||kind==='Лебедь'||kind==='Орёл'||kind==='Павлин'||kind==='Страус'||kind==='Сова'){
-   const beakColor=kind==='Орёл'?0xffb52e:0xe9a23b;
-   link([0,.31,.12],[0,.28,.22],.025,beakColor);
-   if(kind==='Лебедь'||kind==='Аист'||kind==='Страус')link([0,.32,0],[0,.59,.02],.035,fur);
-   if(kind==='Павлин'){const fan=ball(0,.26,-.14,.22,.24,.035,0x168b78);fan.rotation.z=.1;for(let n=0;n<5;n++)ball((n-2)*.07,.38,-.11,.025,.035,.018,0x2774a1)}
- } else if(kind==='Лошадь'||kind==='Пони'||kind==='Конь'){
-   link([0,.28,-.015],[0,.48,.015],.055,fur);ball(0,.51,.04,.075,.07,.075,fur);
-   ball(0,.55,-.025,.045,.07,.018,0x493326);
- } else if(kind==='Олень'||kind==='Лось'){
-   for(const s of [-1,1]){link([s*.045,.43,0],[s*.11,.55,0],.012,0x76502d);link([s*.11,.55,0],[s*.15,.62,0],.009,0x76502d);link([s*.11,.55,0],[s*.06,.61,0],.009,0x76502d)}
- } else if(kind==='Кенгуру'){
-   ball(0,.12,-.14,.07,.06,.20,fur);ball(0,.27,.02,.11,.15,.08,fur);
-   for(const s of [-1,1])link([s*.05,.42,0],[s*.07,.52,0],.018,fur);
- } else if(kind==='Коза'||kind==='Овца'){
-   ball(0,.24,0,.16,.13,.13,kind==='Овца'?0xe9e3d8:fur);
-   if(kind==='Овца')for(let n=0;n<7;n++)ball((n%3-1)*.07,.30+Math.floor(n/3)*.045,.07,.05,.045,.04,0xf7f1e8);
- }
- return {root,body,limbs};
-}
-
-AFRAME.registerComponent('sound-animal',{init(){this.a=animal(kind);this.a.root.scale.setScalar(2.4);this.el.setObject3D('mesh',this.a.root)},tick(t){if(!this.a)return;this.a.body.position.y=.018*(1+Math.sin(t*.004));this.a.body.rotation.y=.25*Math.sin(t*.002);this.a.limbs.forEach((l,i)=>l.rotation.z=(i?1:-1)*(.35+.35*Math.sin(t*.008)));}});
+AFRAME.registerComponent('sound-animal',{
+ init(){this.a=SoundModels.create(T,card.model);this.a.root.scale.setScalar(1.15);this.el.setObject3D('mesh',this.a.root)},
+ tick(t){this.a?.tick(t)},
+ remove(){if(this.a){this.el.removeObject3D('mesh');this.a.dispose()}}
+});
 const scene=document.createElement('a-scene');scene.setAttribute('embedded','');scene.setAttribute('arjs','sourceType: webcam; debugUIEnabled: false; detectionMode: mono; cameraParametersUrl: ./vendor/camera_para.dat; sourceWidth: 1280; sourceHeight: 720; displayWidth: 1280; displayHeight: 720;');scene.setAttribute('vr-mode-ui','enabled: false');scene.setAttribute('renderer','alpha: true; antialias: true;');scene.innerHTML='<a-marker type="pattern" url="'+pattern+'" smooth="true" smooth-count="5" smooth-tolerance="0.01" smooth-threshold="2"><a-entity sound-animal visible="false"></a-entity></a-marker><a-entity light="type: ambient; intensity: 1.4"></a-entity><a-entity light="type: directional; intensity: 2" position="1 3 2"></a-entity><a-entity camera></a-entity>';const marker=scene.querySelector('a-marker');modelEl=marker.querySelector('[sound-animal]');marker.addEventListener('markerFound',()=>{tracked=true;refresh()});marker.addEventListener('markerLost',()=>{tracked=false;refresh()});document.body.append(scene);
 let fitFrame=0;
 function fitCamera(){

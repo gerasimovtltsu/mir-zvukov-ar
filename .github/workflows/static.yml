@@ -78,6 +78,10 @@ jobs:
           path: audio
           key: narration-v1-${{ hashFiles('index.html', 'generate_audio.py') }}
           restore-keys: narration-v1-
+      - name: Validate every 3D model and card mapping
+        run: |
+          curl -fL --retry 3 https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.cjs -o "$RUNNER_TEMP/three.cjs"
+          node tests/check-models.cjs "$RUNNER_TEMP/three.cjs"
       - name: Generate individual AR cards
         run: python generate_cards.py
       - name: Generate Russian narration
